@@ -8,7 +8,7 @@
         "missing: *diagram*|*architecture*"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.096200+00:00"
+      "graded_at": "2026-12-30T02:20:06.064867+00:00"
     },
     "q2": {
       "done": false,
@@ -18,7 +18,7 @@
         "still the starter file - add your real work"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.096316+00:00"
+      "graded_at": "2026-12-30T02:20:06.065049+00:00"
     },
     "q3": {
       "done": false,
@@ -28,17 +28,17 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.096345+00:00"
+      "graded_at": "2026-12-30T02:20:06.065101+00:00"
     },
     "q4": {
       "done": false,
       "xp_awarded": 0,
       "status": "in_progress",
       "checks": [
-        "tfsec not installed on this runner"
+        "1 high/critical finding(s) - fix them"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.096741+00:00"
+      "graded_at": "2026-12-30T02:20:06.588101+00:00"
     },
     "q5": {
       "done": false,
@@ -48,7 +48,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.096773+00:00"
+      "graded_at": "2026-12-30T02:20:06.588245+00:00"
     },
     "q6": {
       "done": false,
@@ -58,7 +58,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.096791+00:00"
+      "graded_at": "2026-12-30T02:20:06.588292+00:00"
     },
     "q7": {
       "done": false,
@@ -68,7 +68,7 @@
         "missing: *.png|*.jpg|*.jpeg|*.gif"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.097062+00:00"
+      "graded_at": "2026-12-30T02:20:06.588759+00:00"
     },
     "q8": {
       "done": false,
@@ -78,7 +78,7 @@
         "1/8 valid Sigma rules"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.103969+00:00"
+      "graded_at": "2026-12-30T02:20:06.600779+00:00"
     },
     "q9": {
       "done": false,
@@ -88,7 +88,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104015+00:00"
+      "graded_at": "2026-12-30T02:20:06.600860+00:00"
     },
     "q10": {
       "done": false,
@@ -98,7 +98,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104038+00:00"
+      "graded_at": "2026-12-30T02:20:06.600916+00:00"
     },
     "q11": {
       "done": false,
@@ -108,7 +108,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104057+00:00"
+      "graded_at": "2026-12-30T02:20:06.600960+00:00"
     },
     "q12": {
       "done": false,
@@ -118,7 +118,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104074+00:00"
+      "graded_at": "2026-12-30T02:20:06.600996+00:00"
     },
     "q13": {
       "done": false,
@@ -128,7 +128,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104088+00:00"
+      "graded_at": "2026-12-30T02:20:06.601033+00:00"
     },
     "q14": {
       "done": false,
@@ -138,7 +138,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104104+00:00"
+      "graded_at": "2026-12-30T02:20:06.601067+00:00"
     },
     "q15": {
       "done": false,
@@ -148,7 +148,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104118+00:00"
+      "graded_at": "2026-12-30T02:20:06.601101+00:00"
     },
     "q16": {
       "done": false,
@@ -158,7 +158,7 @@
         "still contains TODO placeholders - fill it in"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104132+00:00"
+      "graded_at": "2026-12-30T02:20:06.601135+00:00"
     },
     "q17": {
       "done": false,
@@ -168,7 +168,7 @@
         "still the starter file - add your real work"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104193+00:00"
+      "graded_at": "2026-12-30T02:20:06.601254+00:00"
     },
     "q18": {
       "done": false,
@@ -178,7 +178,7 @@
         "missing: resume-bullets.md|*resume*"
       ],
       "feedback": "",
-      "graded_at": "2026-12-29T06:27:11.104289+00:00"
+      "graded_at": "2026-12-30T02:20:06.601443+00:00"
     }
   },
   "totals": {
@@ -188,5 +188,5 @@
     "level": 1,
     "rank": "INITIATE"
   },
-  "updated_at": "2026-12-29T06:27:11.104300+00:00"
+  "updated_at": "2026-12-30T02:20:06.601460+00:00"
 }
