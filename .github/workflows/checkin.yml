@@ -1,0 +1,53 @@
+name: Weekly Check-in Agent
+on:
+  schedule:
+    - cron: '0 17 * * 1'   # Mondays 17:00 UTC (~9am PT) - your momentum nudge
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Build nudge
+        id: nudge
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, datetime
+          p = json.load(open("progress.json"))
+          c = json.load(open("campaign.json"))
+          t = p.get("totals", {})
+          done = [q for q,v in p["quests"].items() if v.get("done")]
+          # next unfinished quest in campaign order
+          nxt = None
+          for a in c["acts"]:
+              for q in a["quests"]:
+                  if not p["quests"].get(q["id"],{}).get("done"):
+                      nxt = f"Q{q['id'][1:]} - {q['name']} ({q['xp']} XP)"; break
+              if nxt: break
+          body = (f"### Weekly sitrep - {datetime.date.today()}\\n\\n"
+                  f"**Rank:** {t.get('rank','INITIATE')} | **LVL {t.get('level',1)}** | "
+                  f"**{t.get('xp',0)}/{t.get('total_xp',0)} XP ({t.get('pct',0)}%)** | "
+                  f"**{len(done)}/18 quests cleared**\\n\\n"
+                  f"**Next objective:** {nxt or 'Campaign complete. Go get hired.'}\\n\\n"
+                  f"One 1-2hr session this week moves the bar. Push your work and the grader does the rest.")
+          print("body<<EOF"); print(body); print("EOF")
+          PY
+      - name: Open / update issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = `${{ steps.nudge.outputs.body }}`;
+            const title = "⚔️ Weekly campaign check-in";
+            const issues = await github.rest.issues.listForRepo({owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "check-in"});
+            if (issues.data.length) {
+              await github.rest.issues.createComment({owner: context.repo.owner, repo: context.repo.repo, issue_number: issues.data[0].number, body});
+            } else {
+              await github.rest.issues.create({owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ["check-in"]});
+            }

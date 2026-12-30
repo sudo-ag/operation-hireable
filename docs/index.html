@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>OPERATION: HIREABLE // arcade</title>
+<meta name="claude:search" content="A dark neon arcade-style campaign map that gamifies building a cybersecurity portfolio. An avatar travels a winding path of quest stations across six acts (Boot, Harden, Detect, Respond, Attack, Capstone) covering SOC, detection engineering, DFIR, pentesting and cloud. XP, levels, ranks and badges; each station opens a mission with objectives, auto-grade status and loot. Reads live progress from a GitHub Actions grader. Like a retro video-game world map for landing a security job.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  :root{
+    --bg:#05060c;--panel:#0c1020;--panel2:#111736;--line:#1d2546;--line2:#2b3769;
+    --txt:#dbe4f5;--muted:#7c89b5;--dim:#3f4a78;
+    --acc:#39ffb0;--acc2:#36d4ff;--gold:#ffd84d;--red:#ff5570;--purple:#c08cff;
+    --px:"Press Start 2P",ui-monospace,monospace;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.5;
+    padding:0 0 100px;overflow-x:hidden;
+    padding-top:env(safe-area-inset-top);
+  }
+  /* starfield */
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #9fb4ff88, transparent),
+      radial-gradient(1px 1px at 70% 60%, #7affd088, transparent),
+      radial-gradient(1px 1px at 40% 80%, #ffffff55, transparent),
+      radial-gradient(2px 2px at 85% 20%, #8fd0ff66, transparent),
+      radial-gradient(1px 1px at 55% 15%, #ffffff44, transparent),
+      radial-gradient(1200px 500px at 80% -10%, rgba(57,255,176,.07), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(54,212,255,.06), transparent 55%);
+    animation:drift 60s linear infinite}
+  @keyframes drift{from{background-position:0 0}to{background-position:0 -400px}}
+  .wrap{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:0 14px}
+
+  /* HUD */
+  .hud{position:sticky;top:0;z-index:50;margin:0 -14px;padding:calc(10px + env(safe-area-inset-top)) 14px 11px;
+    background:linear-gradient(180deg,rgba(5,6,12,.96),rgba(5,6,12,.82));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .hud-top{display:flex;align-items:center;gap:11px}
+  .ava{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+    background:radial-gradient(circle at 50% 35%,#1a2448,#0a0f22);border:1px solid var(--line2);box-shadow:0 0 14px rgba(57,255,176,.25)}
+  .hud-mid{flex:1;min-width:0}
+  .rank{font-family:var(--px);font-size:10px;color:var(--acc);letter-spacing:.5px;text-shadow:0 0 8px rgba(57,255,176,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xpline{display:flex;align-items:center;gap:7px;margin-top:6px}
+  .bar{flex:1;height:10px;background:#070a16;border:1px solid var(--line2);border-radius:20px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 10px var(--acc);transition:width .9s cubic-bezier(.2,.9,.2,1)}
+  .lvl{font-family:var(--px);font-size:9px;color:var(--gold)}
+  .hud-sub{display:flex;justify-content:space-between;margin-top:7px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+  .bdg{font-family:var(--mono);font-size:9px;letter-spacing:.3px;padding:3px 7px;border-radius:20px;border:1px solid var(--line2);color:var(--dim);background:#070b18}
+  .bdg.on{color:#04140c;background:linear-gradient(90deg,var(--acc),var(--acc2));border-color:transparent;font-weight:700;box-shadow:0 0 8px rgba(57,255,176,.4)}
+
+  /* title */
+  .hero{text-align:center;padding:26px 6px 6px}
+  .hero h1{font-family:var(--px);font-size:clamp(15px,4.6vw,24px);line-height:1.5;margin:0;
+    background:linear-gradient(90deg,#fff,var(--acc) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 30px rgba(57,255,176,.25)}
+  .hero p{color:var(--muted);font-size:12.5px;font-family:var(--mono);margin:12px 0 0}
+  .modepill{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid var(--line2);color:var(--muted)}
+  .modepill b{color:var(--acc)}
+
+  /* MAP */
+  .map{position:relative;margin:22px auto 0;padding-top:6px}
+  .map::before{content:"";position:absolute;left:50%;top:0;bottom:30px;width:3px;transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,var(--line2) 0 10px,transparent 10px 20px)}
+  .actbanner{position:relative;z-index:3;text-align:center;margin:26px 0 14px}
+  .actbanner span{display:inline-block;font-family:var(--px);font-size:10px;letter-spacing:1px;padding:8px 14px;border-radius:10px;
+    background:var(--panel);border:1px solid var(--line2)}
+  .actbanner small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:7px;letter-spacing:.5px}
+
+  .node{position:relative;z-index:3;display:flex;align-items:center;min-height:86px;margin:2px 0}
+  .node .dot{position:absolute;left:50%;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;
+    display:grid;place-items:center;font-family:var(--px);font-size:11px;cursor:pointer;
+    background:radial-gradient(circle at 50% 35%,#131a38,#090d1e);border:2px solid var(--line2);color:var(--muted);
+    transition:transform .15s,box-shadow .3s;user-select:none}
+  .node .dot:active{transform:translateX(-50%) scale(.92)}
+  .node.done .dot{border-color:var(--nodec,#39ffb0);color:var(--nodec,#39ffb0);box-shadow:0 0 18px var(--nodeglow,rgba(57,255,176,.5));background:radial-gradient(circle at 50% 35%,#0f2a22,#071a14)}
+  .node.boss .dot{width:60px;height:60px;border-radius:14px;transform:translateX(-50%) rotate(45deg);border-color:var(--red)}
+  .node.boss .dot span{transform:rotate(-45deg)}
+  .node.boss.done .dot{box-shadow:0 0 22px rgba(255,85,112,.55)}
+  .node.current .dot{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(54,212,255,.5)}50%{box-shadow:0 0 0 10px rgba(54,212,255,0)}}
+
+  .card{width:calc(50% - 44px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .2s,transform .15s}
+  .card:active{transform:scale(.98)}
+  .card:hover{border-color:var(--line2)}
+  .node.left .card{margin-right:auto}
+  .node.right .card{margin-left:auto}
+  .card .qn{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.5px}
+  .card .qt{font-weight:700;font-size:13.5px;margin:2px 0 6px;line-height:1.25}
+  .card .meta{display:flex;gap:5px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted);background:#070b18}
+  .chip.xp{color:var(--gold);border-color:rgba(255,216,77,.25)}
+  .chip.ok{color:var(--acc);border-color:rgba(57,255,176,.3)}
+  .avatar{position:absolute;left:50%;transform:translateX(-50%);top:-34px;font-size:26px;z-index:5;pointer-events:none;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));animation:bob 2s ease-in-out infinite}
+  @keyframes bob{0%,100%{top:-34px}50%{top:-40px}}
+
+  /* MODAL */
+  #ov{position:fixed;inset:0;z-index:200;display:none;background:rgba(3,5,12,.82);backdrop-filter:blur(5px);
+    padding:16px;overflow:auto}
+  #ov.on{display:block}
+  .sheet{max-width:560px;margin:5vh auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .sh-head{padding:16px 18px;border-bottom:1px solid var(--line);position:relative}
+  .sh-head .qn{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.5px}
+  .sh-head h2{font-family:var(--px);font-size:14px;line-height:1.5;margin:7px 0 0;color:var(--txt)}
+  .sh-head .x{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--muted);font-size:22px;line-height:1}
+  .sh-body{padding:16px 18px}
+  .status{font-family:var(--mono);font-size:11px;padding:9px 12px;border-radius:9px;margin-bottom:14px;border:1px solid var(--line2)}
+  .status.done{color:var(--acc);border-color:rgba(57,255,176,.35);background:rgba(57,255,176,.06)}
+  .status.wip{color:var(--gold);border-color:rgba(255,216,77,.3);background:rgba(255,216,77,.05)}
+  .status.lock{color:var(--muted)}
+  .brief{font-size:13.5px;color:var(--muted);border-left:2px solid var(--line2);padding-left:12px;margin:0 0 16px}
+  .h{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;margin:16px 0 8px}
+  .step{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:8px;cursor:pointer}
+  .step:hover{background:#0a1020}
+  .step .b{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);margin-top:1px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:transparent}
+  .step.on .b{background:var(--acc);border-color:var(--acc);color:#04140c;font-weight:900}
+  .step.on .t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim)}
+  .step .t{font-size:13.5px}
+  .fb{font-size:13px;color:var(--txt);background:#070b18;border:1px dashed var(--line2);border-radius:10px;padding:11px 12px;margin-top:6px;white-space:pre-wrap}
+  .loot{margin-top:16px;border:1px dashed var(--line2);border-radius:11px;padding:12px 13px;background:#070c18}
+  .loot .h{color:var(--gold);margin-top:0}
+  .loot .k{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.5px;display:block;margin-bottom:3px}
+  .loot .artifact{font-size:13px;margin-bottom:11px}
+  .bullet{position:relative}
+  .bullet code{display:block;font-family:var(--mono);font-size:12px;color:var(--txt);background:#040710;border:1px solid var(--line);border-radius:8px;padding:9px 40px 9px 11px;white-space:pre-wrap;line-height:1.45}
+  .cp{position:absolute;right:7px;bottom:7px;cursor:pointer;background:none;border:none;color:var(--dim);font-family:var(--mono);font-size:10px;padding:4px 6px;border-radius:6px}
+  .cp:hover{color:var(--acc)}
+  .toggle{margin-top:16px;width:100%;font-family:var(--mono);font-size:12px;cursor:pointer;padding:11px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--muted)}
+  .toggle:hover{border-color:var(--acc);color:var(--acc)}
+
+  .controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:30px 0 6px}
+  .btn{font-family:var(--mono);font-size:11px;cursor:pointer;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+  .btn:hover{color:var(--acc);border-color:var(--acc)}
+  .btn.d:hover{color:var(--red);border-color:var(--red)}
+  footer{text-align:center;color:var(--dim);font-family:var(--mono);font-size:10px;margin-top:20px;line-height:1.7}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:300;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#04140c;font-family:var(--mono);font-weight:700;font-size:12px;padding:10px 16px;border-radius:30px;opacity:0;pointer-events:none;transition:.4s;max-width:88vw;text-align:center}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="wrap">
+  <div class="hud">
+    <div class="hud-top">
+      <div class="ava" id="ava">🧑‍💻</div>
+      <div class="hud-mid">
+        <div class="rank" id="rank">INITIATE</div>
+        <div class="xpline"><div class="bar"><i id="xpbar"></i></div><div class="lvl" id="lvl">LV1</div></div>
+      </div>
+    </div>
+    <div class="hud-sub"><span id="xptext">0 / 0 XP</span><span id="qtext">0/18 cleared</span></div>
+    <div class="badges" id="badges"></div>
+  </div>
+
+  <div class="hero">
+    <h1>OPERATION:<br>HIREABLE</h1>
+    <p>a security career, as an arcade</p>
+    <div class="modepill" id="modepill">● connecting…</div>
+  </div>
+
+  <div class="map" id="map"></div>
+
+  <div class="controls">
+    <button class="btn" id="exp">⇪ export save</button>
+    <button class="btn" id="imp">⇩ import save</button>
+    <button class="btn d" id="rst">⟲ reset local</button>
+  </div>
+  <footer>
+    graded by GitHub Actions · manual ticks saved on this device<br>
+    sudo@campaign:~$ ./play.sh
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div id="ov"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+const CAMPAIGN = {
+  "title": "OPERATION: HIREABLE",
+  "ranks": [
+    {
+      "at": 0,
+      "name": "INITIATE"
+    },
+    {
+      "at": 0.08,
+      "name": "LAB RAT"
+    },
+    {
+      "at": 0.2,
+      "name": "SOC TIER 1"
+    },
+    {
+      "at": 0.33,
+      "name": "DETECTION ENGINEER"
+    },
+    {
+      "at": 0.48,
+      "name": "INCIDENT RESPONDER"
+    },
+    {
+      "at": 0.62,
+      "name": "RED TEAMER"
+    },
+    {
+      "at": 0.8,
+      "name": "PURPLE OPERATOR"
+    },
+    {
+      "at": 1.0,
+      "name": "SUDO GOD"
+    }
+  ],
+  "acts": [
+    {
+      "id": "I",
+      "name": "BOOT",
+      "tag": "Govern / Identify",
+      "theme": "#2ee6a6",
+      "quests": [
+        {
+          "id": "q1",
+          "name": "Stand Up the Range",
+          "xp": 300,
+          "nist": "Identify",
+          "diff": "Core",
+          "time": "3-4 hrs",
+          "boss": false,
+          "brief": "Build the virtual range everything runs on: a SIEM to collect, a victim to attack, an attacker to fire from. Prove it with a README + architecture diagram in your submission folder.",
+          "steps": [
+            "Install a hypervisor (VirtualBox / VMware / Proxmox)",
+            "Stand up a SIEM (Wazuh all-in-one, or Splunk Free)",
+            "Build a Windows victim + Sysmon + SwiftOnSecurity config + agent",
+            "Spin up a Kali attacker on the same network",
+            "Confirm logs land in the SIEM"
+          ],
+          "loot": [
+            "repo folder: quests/q1 - README + architecture diagram",
+            "Built a virtualized detection lab (Wazuh/Splunk, Sysmon, Windows + Kali) to generate and analyze attacker telemetry."
+          ],
+          "check": {
+            "type": "files_present",
+            "patterns": [
+              "README.md",
+              "*diagram*|*architecture*"
+            ]
+          },
+          "review": true
+        },
+        {
+          "id": "q2",
+          "name": "Plant the Flag",
+          "xp": 150,
+          "nist": "Govern",
+          "diff": "Easy",
+          "time": "1-2 hrs",
+          "boss": false,
+          "brief": "One home for everything. A portfolio index README that will link each quest's artifact as you finish it.",
+          "steps": [
+            "Create a portfolio index README",
+            "Write a reusable project README template",
+            "Add a projects index to link each quest repo"
+          ],
+          "loot": [
+            "repo folder: quests/q2 - portfolio index + README template",
+            "Maintain a public security portfolio documenting hands-on detection, DFIR, and offensive projects."
+          ],
+          "check": {
+            "type": "files_present",
+            "patterns": [
+              "README.md"
+            ]
+          },
+          "review": false
+        },
+        {
+          "id": "q3",
+          "name": "Map the Kingdom",
+          "xp": 150,
+          "nist": "Identify",
+          "diff": "Easy",
+          "time": "1-2 hrs",
+          "boss": false,
+          "brief": "You cannot defend what you cannot see. A lightweight threat model of your lab.",
+          "steps": [
+            "Diagram the network + list assets and crown jewels",
+            "List top 5 threats and why",
+            "Note which log source catches each threat"
+          ],
+          "loot": [
+            "file: threat-model.md",
+            "Produced an asset inventory and threat model mapping key risks to detection coverage."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "threat-model.md",
+            "sections": [
+              "Assets",
+              "Threats"
+            ]
+          },
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "name": "HARDEN",
+      "tag": "Protect",
+      "theme": "#22d3ee",
+      "quests": [
+        {
+          "id": "q4",
+          "name": "Everything Encrypted",
+          "xp": 250,
+          "nist": "Protect",
+          "diff": "Medium",
+          "time": "2-3 hrs",
+          "boss": false,
+          "brief": "Secure-by-default Infrastructure-as-Code. Write Terraform where the insecure option is simply never on. The grader runs tfsec and requires zero high/critical findings.",
+          "steps": [
+            "Terraform an S3 bucket: public access blocked, encryption on",
+            "Security group that never allows 0.0.0.0/0 on sensitive ports",
+            "Least-privilege IAM policy (no wildcard *:*)",
+            "Pass tfsec / Checkov clean"
+          ],
+          "loot": [
+            "repo folder: quests/q4 - Terraform + passing tfsec scan",
+            "Wrote Terraform for AWS with secure defaults (private + encrypted S3, least-privilege IAM) and validated with tfsec/Checkov to zero high findings."
+          ],
+          "check": {
+            "type": "terraform_tfsec",
+            "dir": "."
+          },
+          "review": false
+        },
+        {
+          "id": "q5",
+          "name": "Lock It Down",
+          "xp": 200,
+          "nist": "Protect",
+          "diff": "Medium",
+          "time": "2 hrs",
+          "boss": false,
+          "brief": "Segmentation + least privilege applied to your lab, with a before/after writeup.",
+          "steps": [
+            "Split attacker and victim into separate subnets/VLANs",
+            "Host firewall rules; disable unneeded services",
+            "Least-privilege local accounts",
+            "CIS-style before/after note"
+          ],
+          "loot": [
+            "file: hardening-writeup.md",
+            "Hardened lab hosts via segmentation, host firewalls, and least-privilege accounts; documented against CIS benchmarks."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "hardening-writeup.md",
+            "sections": [
+              "Before",
+              "After"
+            ]
+          },
+          "review": true
+        },
+        {
+          "id": "q6",
+          "name": "Audit a Made-Up Business",
+          "xp": 300,
+          "nist": "All 6",
+          "diff": "Hard",
+          "time": "3-4 hrs",
+          "boss": true,
+          "brief": "Invent a small business, assess it against NIST CSF 2.0 across all six functions, score each, and hand over prioritized fixes.",
+          "steps": [
+            "Define a fictional SMB: assets + what a breach costs",
+            "Score Govern, Identify, Protect, Detect, Respond, Recover",
+            "Findings per function with evidence",
+            "Prioritized remediation roadmap"
+          ],
+          "loot": [
+            "file: nist-csf-audit.md (export PDF too)",
+            "Performed a NIST CSF 2.0 assessment of a mock organization, scoring all six functions and delivering a prioritized remediation roadmap."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "nist-csf-audit.md",
+            "sections": [
+              "Govern",
+              "Identify",
+              "Protect",
+              "Detect",
+              "Respond",
+              "Recover"
+            ]
+          },
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "name": "DETECT",
+      "tag": "Detect / SOC",
+      "theme": "#4f8cff",
+      "quests": [
+        {
+          "id": "q7",
+          "name": "Catch the Brute Force",
+          "xp": 300,
+          "nist": "Detect",
+          "diff": "Medium",
+          "time": "2-3 hrs",
+          "boss": false,
+          "brief": "The signature shot: failed logins spike, alert fires. Generate the attack, build the dashboard + alert, prove it with a screenshot.",
+          "steps": [
+            "Brute-force the victim from Kali (hydra/crowbar)",
+            "Find failed-logon events (Windows 4625)",
+            "Dashboard: failed logins over time + source IPs",
+            "Alert on threshold + novel source IP",
+            "Validate by re-running the attack"
+          ],
+          "loot": [
+            "repo folder: quests/q7 - dashboard screenshot + saved search",
+            "Built a SIEM dashboard and alert detecting brute-force authentication, validated against simulated attacks."
+          ],
+          "check": {
+            "type": "files_present",
+            "patterns": [
+              "README.md",
+              "*.png|*.jpg|*.jpeg|*.gif"
+            ]
+          },
+          "review": true
+        },
+        {
+          "id": "q8",
+          "name": "Detection-as-Code",
+          "xp": 350,
+          "nist": "Detect",
+          "diff": "Hard",
+          "time": "4 hrs",
+          "boss": false,
+          "brief": "The real detection-engineering skill. Fire -> hunt -> write a rule -> document, for 8 ATT&CK techniques. The grader lints your Sigma rules and counts them.",
+          "steps": [
+            "Install Atomic Red Team on the victim",
+            "For 8 techniques: fire -> hunt -> write a Sigma rule",
+            "Map every rule to a MITRE ATT&CK ID",
+            "Document log source, logic, false positives",
+            "Generate a MITRE Navigator layer"
+          ],
+          "loot": [
+            "repo folder: quests/q8 - 8 Sigma rules + Navigator layer",
+            "Authored and tuned Sigma detections for 8 MITRE ATT&CK techniques with documented logic and false-positive guidance."
+          ],
+          "check": {
+            "type": "sigma_lint",
+            "dir": ".",
+            "min": 8
+          },
+          "review": false
+        },
+        {
+          "id": "q9",
+          "name": "Hunt Without Alerts",
+          "xp": 200,
+          "nist": "Detect",
+          "diff": "Medium",
+          "time": "2 hrs",
+          "boss": false,
+          "brief": "Hunting is detecting what no rule caught yet. Pick a hypothesis, chase it, write it up.",
+          "steps": [
+            "Pick a hypothesis (e.g., LOLBins)",
+            "Query logs, pivot on findings",
+            "Write up: hypothesis -> method -> findings -> new detection"
+          ],
+          "loot": [
+            "file: threat-hunt-01.md",
+            "Ran a hypothesis-driven threat hunt for living-off-the-land activity and converted findings into a new detection."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "threat-hunt-01.md",
+            "sections": [
+              "Hypothesis",
+              "Method",
+              "Findings"
+            ]
+          },
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "name": "RESPOND",
+      "tag": "Respond / DFIR",
+      "theme": "#f5c451",
+      "quests": [
+        {
+          "id": "q10",
+          "name": "Close the Mitnick Case",
+          "xp": 300,
+          "nist": "Respond",
+          "diff": "Hard",
+          "time": "3-4 hrs",
+          "boss": false,
+          "brief": "Finish DESKTOP-9DIE8G8: artifacts -> timeline -> initial-access conclusion -> a public-grade report. Sanitize anything class-confidential first.",
+          "steps": [
+            "Work registry, prefetch, EVTX, user accounts",
+            "Reconstruct a timeline",
+            "Determine initial access with evidence",
+            "Write the report",
+            "Sanitize before publishing"
+          ],
+          "loot": [
+            "file: report.md",
+            "Investigated a compromised Windows host and reconstructed the attack timeline, determining the initial access vector."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "report.md",
+            "sections": [
+              "Summary",
+              "Timeline",
+              "Artifacts",
+              "Conclusion"
+            ]
+          },
+          "review": true
+        },
+        {
+          "id": "q11",
+          "name": "Second Body",
+          "xp": 250,
+          "nist": "Respond",
+          "diff": "Medium",
+          "time": "3 hrs",
+          "boss": false,
+          "brief": "One case is a fluke; two is a skill. Grab a fresh image and run a full investigation.",
+          "steps": [
+            "Pull an image (CyberDefenders / Magnet Weekly)",
+            "Run the full investigation",
+            "Write it up in the report format"
+          ],
+          "loot": [
+            "file: report.md",
+            "Completed a second end-to-end DFIR investigation from a disk/memory image."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "report.md",
+            "sections": [
+              "Summary",
+              "Findings"
+            ]
+          },
+          "review": true
+        },
+        {
+          "id": "q12",
+          "name": "Write the Runbook",
+          "xp": 200,
+          "nist": "Respond",
+          "diff": "Medium",
+          "time": "2 hrs",
+          "boss": false,
+          "brief": "Analysts who respond under pressure write it down first. An IR playbook mapped to the NIST lifecycle.",
+          "steps": [
+            "Pick a scenario (ransomware/phishing)",
+            "Steps: Detect -> Contain -> Eradicate -> Recover",
+            "Add the detections that trigger it"
+          ],
+          "loot": [
+            "file: ir-playbook.md",
+            "Authored an IR playbook mapped to the NIST lifecycle, linking each phase to concrete detections."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "ir-playbook.md",
+            "sections": [
+              "Detect",
+              "Contain",
+              "Eradicate",
+              "Recover"
+            ]
+          },
+          "review": false
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "name": "ATTACK",
+      "tag": "Red Team / Pentest",
+      "theme": "#ff5c6c",
+      "quests": [
+        {
+          "id": "q13",
+          "name": "Deliver the Report",
+          "xp": 350,
+          "nist": "Identify",
+          "diff": "Hard",
+          "time": "4 hrs",
+          "boss": false,
+          "brief": "The client deliverable. Pentest a lab target, then write the report clients pay for - findings, severity, remediation.",
+          "steps": [
+            "Pick a target (VulnHub/HTB)",
+            "Recon -> exploit -> document with evidence",
+            "Rate by CVSS severity",
+            "Remediation per finding",
+            "Package as a PDF"
+          ],
+          "loot": [
+            "file: pentest-report.md (export PDF)",
+            "Conducted a full penetration test and delivered a client-style report with CVSS-rated findings and remediation."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "pentest-report.md",
+            "sections": [
+              "Executive Summary",
+              "Findings",
+              "Remediation"
+            ]
+          },
+          "review": true
+        },
+        {
+          "id": "q14",
+          "name": "Web Hunting",
+          "xp": 250,
+          "nist": "Identify",
+          "diff": "Medium",
+          "time": "3 hrs",
+          "boss": false,
+          "brief": "Most real bugs are web bugs. Work a vulnerable app and document a handful with PoC + fix.",
+          "steps": [
+            "Deploy DVWA or Juice Shop",
+            "Find 4-5 vulns across OWASP Top 10",
+            "Document PoC -> impact -> remediation"
+          ],
+          "loot": [
+            "file: webapp-assessment.md",
+            "Assessed a web app against the OWASP Top 10 with PoCs and fixes."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "webapp-assessment.md",
+            "sections": [
+              "Findings"
+            ]
+          },
+          "review": true
+        },
+        {
+          "id": "q15",
+          "name": "AD & Purple",
+          "xp": 350,
+          "nist": "Detect",
+          "diff": "Hard",
+          "time": "4 hrs",
+          "boss": true,
+          "brief": "Where attack and defense meet. Run an AD attack chain, THEN catch it in your SIEM. The quest that makes you a purple operator.",
+          "steps": [
+            "Promote a Domain Controller",
+            "Kerberoast -> lateral movement -> persistence",
+            "Hunt each step + write detections",
+            "Write it up attack-then-detect"
+          ],
+          "loot": [
+            "file: ad-attack-detect.md",
+            "Executed an AD attack chain and authored matching detections - a complete purple-team loop."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "ad-attack-detect.md",
+            "sections": [
+              "Attack",
+              "Detection"
+            ]
+          },
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "name": "CAPSTONE",
+      "tag": "Recover / Ship",
+      "theme": "#b388ff",
+      "quests": [
+        {
+          "id": "q16",
+          "name": "PurpleLoop",
+          "xp": 400,
+          "nist": "All 6",
+          "diff": "Elite",
+          "time": "5-6 hrs",
+          "boss": true,
+          "brief": "Your capstone. One technique, end to end: attack -> telemetry -> detection -> response -> report. One cohesive flagship artifact.",
+          "steps": [
+            "Pick one high-value technique",
+            "Attack it, capture telemetry",
+            "Detect it, then respond per your runbook",
+            "Write the end-to-end narrative + diagram",
+            "Pin it as flagship"
+          ],
+          "loot": [
+            "repo folder: quests/q16 - flagship capstone",
+            "Designed an end-to-end purple-team capstone taking one ATT&CK technique through attack, detection, and response."
+          ],
+          "check": {
+            "type": "markdown_sections",
+            "file": "README.md",
+            "sections": [
+              "Attack",
+              "Detection",
+              "Response"
+            ]
+          },
+          "review": true
+        },
+        {
+          "id": "q17",
+          "name": "Ship the Portfolio",
+          "xp": 200,
+          "nist": "Recover",
+          "diff": "Medium",
+          "time": "2-3 hrs",
+          "boss": false,
+          "brief": "Nobody hires a repo they cannot find. Polish the site, link every project, record proof.",
+          "steps": [
+            "Link all quest repos from your site",
+            "Record a 60-sec demo of the detection firing",
+            "Tight About / What I do page"
+          ],
+          "loot": [
+            "file: README.md (links + demo)",
+            "Launched a portfolio site showcasing detection, DFIR, and offensive projects with live demos."
+          ],
+          "check": {
+            "type": "files_present",
+            "patterns": [
+              "README.md"
+            ]
+          },
+          "review": false
+        },
+        {
+          "id": "q18",
+          "name": "Weaponize the Resume",
+          "xp": 250,
+          "nist": "Govern",
+          "diff": "Core",
+          "time": "2 hrs",
+          "boss": true,
+          "brief": "The win condition. Turn every piece of loot into honest, role-tailored resume bullets, then apply - backed by proof.",
+          "steps": [
+            "Collect every loot bullet; swap in real numbers",
+            "Role-tailored versions: SOC / Detection / DFIR / Pentest",
+            "Update the application tracker",
+            "Send 1 application linking a project as proof"
+          ],
+          "loot": [
+            "file: resume-bullets.md",
+            "Shipped a security portfolio of 15+ hands-on projects spanning detection, DFIR, and offensive security, each mapped to NIST CSF and MITRE ATT&CK."
+          ],
+          "check": {
+            "type": "files_present",
+            "patterns": [
+              "resume-bullets.md|*resume*"
+            ]
+          },
+          "review": false
+        }
+      ]
+    }
+  ]
+};
+const TOTAL = CAMPAIGN.acts.reduce((s,a)=>s+a.quests.reduce((t,q)=>t+q.xp,0),0);
+const RANKS = CAMPAIGN.ranks;
+const flat = []; CAMPAIGN.acts.forEach(a=>a.quests.forEach(q=>flat.push({act:a,q})));
+const qNum = id => flat.findIndex(x=>x.q.id===id)+1;
+
+/* storage */
+const LS="oph_arcade_v1";
+let local = loadLocal();
+function loadLocal(){try{return JSON.parse(localStorage.getItem(LS))||{steps:{},manual:{}}}catch(e){return{steps:{},manual:{}}}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
+
+/* graded progress (from CI) */
+let graded=null;
+async function loadGraded(){
+  try{const r=await fetch("progress.json",{cache:"no-store"});if(r.ok)graded=await r.json();}catch(e){}
+  const pill=document.getElementById("modepill");
+  if(graded&&graded.updated_at){pill.innerHTML="● <b>LIVE</b> · graded "+new Date(graded.updated_at).toLocaleDateString();}
+  else{pill.innerHTML="● <b>PREVIEW</b> · push to GitHub to go live";}
+}
+
+const isDone = id => !!(graded?.quests?.[id]?.done) || !!local.manual[id];
+const earnedXP = () => flat.reduce((s,{q})=>s+(isDone(q.id)?q.xp:0),0);
+function rankFor(f){let r=RANKS[0];RANKS.forEach(x=>{if(f>=x.at)r=x});return r.name;}
+
+/* render map */
+function renderMap(){
+  const map=document.getElementById("map");map.innerHTML="";
+  CAMPAIGN.acts.forEach(a=>{
+    const ban=document.createElement("div");ban.className="actbanner";
+    ban.innerHTML=`<span style="color:${a.theme}">ACT ${a.id} · ${a.name}</span><small>${a.tag}</small>`;
+    map.appendChild(ban);
+    a.quests.forEach((q,i)=>{
+      const done=isDone(q.id);
+      const node=document.createElement("div");
+      node.className="node "+(i%2?"right":"left")+(done?" done":"")+(q.boss?" boss":"");
+      node.style.setProperty("--nodec",a.theme);
+      node.style.setProperty("--nodeglow",a.theme+"88");
+      const n=String(qNum(q.id)).padStart(2,"0");
+      node.innerHTML=`
+        <div class="dot" data-q="${q.id}"><span>${done?"✓":(q.boss?"☠":n)}</span></div>
+        <div class="card" data-q="${q.id}">
+          <div class="qn">QUEST ${n}${q.boss?" · BOSS":""}</div>
+          <div class="qt">${q.name}</div>
+          <div class="meta"><span class="chip xp">+${q.xp}</span><span class="chip">${q.nist}</span>${done?'<span class="chip ok">✓ cleared</span>':''}</div>
+        </div>`;
+      map.appendChild(node);
+    });
+  });
+  // current = first not-done
+  const cur=flat.find(x=>!isDone(x.q.id));
+  if(cur){const el=map.querySelector(`.node .dot[data-q="${cur.q.id}"]`);if(el)el.closest(".node").classList.add("current");}
+  // avatar on furthest done (or first node)
+  let target=null;for(const {q} of flat){if(isDone(q.id))target=q.id;}
+  if(!target&&flat[0])target=flat[0].q.id;
+  if(target){const el=map.querySelector(`.node .dot[data-q="${target}"]`);
+    if(el){const av=document.createElement("div");av.className="avatar";av.textContent="🧑‍💻";el.closest(".node").appendChild(av);}}
+  map.querySelectorAll("[data-q]").forEach(el=>el.addEventListener("click",()=>openQuest(el.dataset.q)));
+}
+
+/* HUD */
+function renderHUD(){
+  const xp=earnedXP(),f=TOTAL?xp/TOTAL:0,pct=Math.round(f*100);
+  document.getElementById("rank").textContent=rankFor(f);
+  document.getElementById("lvl").textContent="LV"+(1+Math.floor(49*f));
+  document.getElementById("xpbar").style.width=pct+"%";
+  document.getElementById("xptext").textContent=xp+" / "+TOTAL+" XP · "+pct+"%";
+  const done=flat.filter(x=>isDone(x.q.id)).length;
+  document.getElementById("qtext").textContent=done+"/18 cleared";
+  // badges
+  const act=i=>CAMPAIGN.acts[i].quests.every(q=>isDone(q.id));
+  const B=[["FIRST BLOOD",done>=1],["LAB ONLINE",act(0)],["HARDENED",act(1)],["EYES ON GLASS",act(2)],
+    ["DEAD-BOX DIVER",act(3)],["OPERATOR",act(4)],["NO LIFE",done>=9],["FULL SPECTRUM",done>=18]];
+  const bc=document.getElementById("badges");bc.innerHTML="";
+  B.forEach(([n,on])=>{const s=document.createElement("span");s.className="bdg"+(on?" on":"");s.textContent=on?n:"🔒 "+n;bc.appendChild(s);});
+}
+
+/* modal */
+const ov=document.getElementById("ov"),sheet=document.getElementById("sheet");
+function openQuest(id){
+  const {q,act}=flat.find(x=>x.q.id===id);
+  const g=graded?.quests?.[id];const done=isDone(id);
+  const n=String(qNum(id)).padStart(2,"0");
+  let statusCls=done?"done":(g&&g.status==="in_progress"?"wip":"lock");
+  let statusTxt=done?"✓ CLEARED  +"+q.xp+" XP":(g?.checks?.[0]?"⚙ "+g.checks[0]:"not yet graded — do the work, push it up");
+  const steps=q.steps.map((s,i)=>{const sid=id+"_"+i;const on=local.steps[sid];
+    return `<div class="step${on?" on":""}" data-s="${sid}"><span class="b">✓</span><span class="t">${s}</span></div>`}).join("");
+  const fb=(g&&g.feedback)?`<div class="h">Reviewer feedback</div><div class="fb">${g.feedback}</div>`:"";
+  sheet.innerHTML=`
+    <div class="sh-head" style="box-shadow:inset 0 3px 0 ${act.theme}">
+      <span class="x" id="x">×</span>
+      <div class="qn">ACT ${act.id} · QUEST ${n}${q.boss?" · ☠ BOSS":""}</div>
+      <h2>${q.name}</h2>
+    </div>
+    <div class="sh-body">
+      <div class="status ${statusCls}">${statusTxt}</div>
+      <p class="brief">${q.brief}</p>
+      <div class="h">Objectives</div>${steps}
+      ${fb}
+      <div class="loot">
+        <div class="h">◆ Loot</div>
+        <div class="artifact"><span class="k">GITHUB ARTIFACT</span>${q.loot[0]}</div>
+        <div class="bullet"><span class="k">RÉSUMÉ BULLET — swap in real numbers</span><code id="code">${q.loot[1]}</code><button class="cp" id="cp">copy</button></div>
+      </div>
+      <button class="toggle" id="tg">${local.manual[id]?"↺ unmark (preview)":"✓ mark done (preview / self-attest)"}</button>
+    </div>`;
+  ov.classList.add("on");
+  document.getElementById("x").onclick=closeQ;
+  sheet.querySelectorAll(".step").forEach(el=>el.onclick=()=>{const s=el.dataset.s;local.steps[s]=!local.steps[s];saveLocal();el.classList.toggle("on",!!local.steps[s]);});
+  document.getElementById("cp").onclick=()=>{copyText(q.loot[1]);toast("bullet copied");};
+  document.getElementById("tg").onclick=()=>{local.manual[id]=!local.manual[id];saveLocal();closeQ();refresh();if(local.manual[id])toast("QUEST CLEARED · +"+q.xp+" XP");};
+}
+function closeQ(){ov.classList.remove("on");}
+ov.addEventListener("click",e=>{if(e.target===ov)closeQ();});
+
+const copyText=t=>{try{navigator.clipboard?.writeText(t).catch(()=>{})}catch(e){}};
+let tt;function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2200);}
+
+function refresh(){renderMap();renderHUD();}
+
+/* controls */
+document.getElementById("exp").onclick=()=>{copyText(JSON.stringify(local));toast("save copied to clipboard");};
+document.getElementById("imp").onclick=()=>{askImport();};
+document.getElementById("rst").onclick=()=>{askReset();};
+
+/* tiny in-page dialogs (sandbox blocks confirm/prompt) */
+function askReset(){mini("Wipe your local manual progress? (Graded progress from GitHub stays.)",false,"wipe",v=>{if(v){local={steps:{},manual:{}};saveLocal();refresh();toast("local progress wiped");}});}
+function askImport(){mini("Paste a save export:",true,"import",v=>{if(v){try{local=JSON.parse(v);saveLocal();refresh();toast("imported ✓");}catch(e){toast("bad save ✗");}}});}
+function mini(msg,input,ok,cb){
+  sheet.innerHTML=`<div class="sh-head"><h2 style="font-size:12px">${msg}</h2></div><div class="sh-body">
+    ${input?'<textarea id="mi" style="width:100%;height:80px;background:#040710;border:1px solid var(--line);border-radius:8px;color:var(--txt);font-family:var(--mono);font-size:12px;padding:8px;margin-bottom:12px"></textarea>':''}
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="mc">cancel</button><button class="btn" id="mo" style="color:var(--acc);border-color:var(--acc)">${ok}</button></div></div>`;
+  ov.classList.add("on");
+  document.getElementById("mc").onclick=closeQ;
+  document.getElementById("mo").onclick=()=>{const v=input?document.getElementById("mi").value:true;closeQ();cb(v);};
+}
+
+/* boot */
+(async()=>{await loadGraded();refresh();})();
+</script>
+</body>
+</html>

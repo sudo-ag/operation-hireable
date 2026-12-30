@@ -1,0 +1,192 @@
+{
+  "quests": {
+    "q1": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "missing: *diagram*|*architecture*"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.096200+00:00"
+    },
+    "q2": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still the starter file - add your real work"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.096316+00:00"
+    },
+    "q3": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.096345+00:00"
+    },
+    "q4": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "tfsec not installed on this runner"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.096741+00:00"
+    },
+    "q5": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.096773+00:00"
+    },
+    "q6": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.096791+00:00"
+    },
+    "q7": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "missing: *.png|*.jpg|*.jpeg|*.gif"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.097062+00:00"
+    },
+    "q8": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "1/8 valid Sigma rules"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.103969+00:00"
+    },
+    "q9": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104015+00:00"
+    },
+    "q10": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104038+00:00"
+    },
+    "q11": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104057+00:00"
+    },
+    "q12": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104074+00:00"
+    },
+    "q13": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104088+00:00"
+    },
+    "q14": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104104+00:00"
+    },
+    "q15": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104118+00:00"
+    },
+    "q16": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still contains TODO placeholders - fill it in"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104132+00:00"
+    },
+    "q17": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "still the starter file - add your real work"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104193+00:00"
+    },
+    "q18": {
+      "done": false,
+      "xp_awarded": 0,
+      "status": "in_progress",
+      "checks": [
+        "missing: resume-bullets.md|*resume*"
+      ],
+      "feedback": "",
+      "graded_at": "2026-12-29T06:27:11.104289+00:00"
+    }
+  },
+  "totals": {
+    "xp": 0,
+    "total_xp": 4750,
+    "pct": 0,
+    "level": 1,
+    "rank": "INITIATE"
+  },
+  "updated_at": "2026-12-29T06:27:11.104300+00:00"
+}
